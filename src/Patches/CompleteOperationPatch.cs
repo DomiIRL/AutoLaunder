@@ -32,19 +32,19 @@ public static class CompleteOperationPatch
         if (Config.WaitForLastOperation.Value && activeOperations > 0)
         {
             // only send Ray's waiting message once per wait cycle, not on every completion
-            if (_waitingNotified.Add(__instance.propertyName))
+            if (_waitingNotified.Add(__instance.PropertyName))
             {
-                RayMessengerService.SendWaitingMessage(__instance.propertyName, activeOperations);
+                RayMessengerService.SendWaitingMessage(__instance.PropertyName, activeOperations);
             }
             else
             {
-                MelonLogger.Msg($"[AutoLaunder] {__instance.propertyName} still waiting, already notified.");
+                MelonLogger.Msg($"[AutoLaunder] {__instance.PropertyName} still waiting, already notified.");
             }
             return;
         }
 
         // clear the waiting notification so future waits can trigger ray again
-        _waitingNotified.Remove(__instance.propertyName);
+        _waitingNotified.Remove(__instance.PropertyName);
 
         float capacity = __instance.LaunderCapacity;
 
@@ -60,7 +60,7 @@ public static class CompleteOperationPatch
         // if only max capacity is on, check upfront before touching the storage.
         if (Config.OnlyStartAtMaxCapacity.Value && CashStorageService.GetTotalCash(__instance) < capacity)
         {
-            RayMessengerService.SendDryMessage(__instance.propertyName);
+            RayMessengerService.SendDryMessage(__instance.PropertyName);
             return;
         }
 
@@ -77,6 +77,6 @@ public static class CompleteOperationPatch
         float totalCashLeft = CashStorageService.GetTotalCash(__instance);
         int runsLeft = CashStorageService.GetRunsLeft(totalCashLeft, __instance.LaunderCapacity);
 
-        RayMessengerService.SendStatusMessage(__instance.propertyName, cashTaken, __instance.LaunderCapacity, runsLeft, totalCashLeft);
+        RayMessengerService.SendStatusMessage(__instance.PropertyName, cashTaken, __instance.LaunderCapacity, runsLeft, totalCashLeft);
     }
 }
