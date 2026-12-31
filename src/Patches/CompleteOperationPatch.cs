@@ -1,10 +1,12 @@
 using HarmonyLib;
 using MelonLoader;
+using Il2CppScheduleOne.Persistence;
 using Il2CppScheduleOne.Property;
 using Il2CppScheduleOne.Variables;
 using Il2CppScheduleOne.DevUtilities;
 using Il2CppFishNet;
 using AutoLaunder.Services;
+using System.Collections;
 using System.Collections.Generic;
 
 namespace AutoLaunder.Patches;
@@ -16,6 +18,10 @@ public static class CompleteOperationPatch
     // Cleared once the last operation finishes and we proceed normally.
     private static readonly HashSet<string> _waitingNotified = new();
 
+    // Businesses that already have a restart queued, so operations finishing
+    // together only restart once
+    private static readonly HashSet<string> _restartQueued = new();
+
     [HarmonyPostfix]
     public static void Postfix(ref Business __instance, ref LaunderingOperation op)
     {
@@ -24,6 +30,31 @@ public static class CompleteOperationPatch
         if (!InstanceFinder.IsServer)
             return;
 
+        if (_restartQueued.Add(__instance.PropertyCode))
+            MelonCoroutines.Start(RestartAfterSave(__instance));
+    }
+
+    // On waking up the game completes operations and saves in the same frame, but a new
+    // operation is only registered a few frames later (server RPC). Cash taken right away
+    // would be missing from that save, both in the storage and as an operation.
+    private static IEnumerator RestartAfterSave(Business business)
+    {
+        string code = business.PropertyCode;
+
+        // the save only starts after this, later in the same frame
+        yield return null;
+        while (Singleton<SaveManager>.InstanceExists && Singleton<SaveManager>.Instance.IsSaving)
+            yield return null;
+
+        _restartQueued.Remove(code);
+
+        // the player may have quit to the menu in the meantime
+        if (business != null)
+            Restart(business);
+    }
+
+    private static void Restart(Business __instance)
+    {
         // Count operations still running AFTER this one completed
         // CompleteOperation removes `op` before calling postfix, so any remaining
         // entries in LaunderingOperations are truly still active
