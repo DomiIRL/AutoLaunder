@@ -54,7 +54,7 @@ public static class CustomMessengerService
             canConversationBeHidden: false,
             displayRelationshipInfo: false);
 
-        _conversation = new MSGConversation(contact, ConversationId);
+        _conversation = new MSGConversation(contact, ray, ConversationId);
         _conversation.SetIsKnown(false); // hide name and avatar
         return _conversation;
     }

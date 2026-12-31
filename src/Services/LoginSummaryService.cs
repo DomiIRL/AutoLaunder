@@ -78,14 +78,14 @@ public static class LoginSummaryService
                         committed += operation.amount;
 
                     if (committed < capacity)
-                        underCapacity.Add(biz.propertyName);
+                        underCapacity.Add(biz.PropertyName);
                     else
-                        smooth.Add(biz.propertyName);
+                        smooth.Add(biz.PropertyName);
                 }
                 else
                 {
                     // Idle = no ops running, regardless of how much cash is present
-                    idle.Add(biz.propertyName);
+                    idle.Add(biz.PropertyName);
                 }
             }
 

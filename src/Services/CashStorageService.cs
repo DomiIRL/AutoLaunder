@@ -49,11 +49,10 @@ public static class CashStorageService
         float total = 0f;
         foreach (ItemInstance item in storage.GetAllItems())
         {
-            if (item.Name == "Cash")
-            {
-                var cashInstance = new CashInstance(item.Pointer);
+            // match by type, item names change with the game language
+            var cashInstance = item.TryCast<CashInstance>();
+            if (cashInstance != null)
                 total += cashInstance.Balance;
-            }
         }
         return total;
     }
@@ -65,10 +64,9 @@ public static class CashStorageService
 
         for (int i = 0; i < storage.ItemSlots.Count; i++)
         {
-            var item = storage.ItemSlots[i].ItemInstance;
-            if (item != null && item.Name == "Cash")
+            var cashInstance = storage.ItemSlots[i].ItemInstance?.TryCast<CashInstance>();
+            if (cashInstance != null)
             {
-                var cashInstance = new CashInstance(item.Pointer);
                 float toRemove = Mathf.Min(cashInstance.Balance, remaining);
                 cashInstance.ChangeBalance(-toRemove);
                 remaining -= toRemove;
